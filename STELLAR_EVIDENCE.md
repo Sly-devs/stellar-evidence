@@ -220,7 +220,7 @@ Save as `rcpt_c477197e.json`:
 ### The demo tenant's witness HMAC key (sandbox-only, intentionally public)
 
 ```
-***REMOVED-witness-hmac***
+<same value as SLY_WITNESS_HMAC_KEY on the API server>
 ```
 
 > **Disclosure.** This key is the witness HMAC key for the demo testnet tenant (`Stellar Demo (Epic 102 Phase A)`). It signs **sandbox testnet receipts only** — no production tenant uses it. We publish it inline here because the reviewer's stated requirement is "verifiable without repo access," and gating verification on a secret defeats that requirement. Stellar's own quickstart guides publish testnet seed phrases inline for the same reason.
@@ -228,7 +228,7 @@ Save as `rcpt_c477197e.json`:
 ### Run the verifier
 
 ```bash
-export SLY_WITNESS_HMAC_KEY=***REMOVED-witness-hmac***
+export SLY_WITNESS_HMAC_KEY=<same value as SLY_WITNESS_HMAC_KEY on the API server>
 node verify-offline.mjs rcpt_c477197e.json
 ```
 
@@ -391,7 +391,7 @@ curl -fsSL -o rcpt_c477197e.json \
   https://raw.githubusercontent.com/Sly-devs/stellar-evidence/main/receipts/rcpt_c477197e-a4af-44ad-8b08-63a8053a67f0.json
 
 # 3. Set the demo-tenant HMAC key (sandbox testnet only — see §4)
-export SLY_WITNESS_HMAC_KEY=***REMOVED-witness-hmac***
+export SLY_WITNESS_HMAC_KEY=<same value as SLY_WITNESS_HMAC_KEY on the API server>
 
 # 4. Verify
 node verify-offline.mjs rcpt_c477197e.json

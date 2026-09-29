@@ -112,7 +112,7 @@ https://stellar.expert/explorer/testnet/account/GBJWOSLOYOZ2TGWLBMDXTJOAC3UP5A4P
 **What's visible in-frame:** a terminal running the exact reviewer flow from [`STELLAR_EVIDENCE.md`](./STELLAR_EVIDENCE.md) §4:
 
 ```
-$ export SLY_WITNESS_HMAC_KEY=***REMOVED-witness-hmac***
+$ export SLY_WITNESS_HMAC_KEY=<same value as SLY_WITNESS_HMAC_KEY on the API server>
 $ node verify-offline.mjs rcpt_c477197e.json
 
 ━━━ OFFLINE WITNESS RECEIPT VERIFICATION ━━━

@@ -24,7 +24,7 @@ curl -fsSL -o headline-receipt.json \
   https://raw.githubusercontent.com/Sly-devs/stellar-evidence/main/receipts/rcpt_c477197e-a4af-44ad-8b08-63a8053a67f0.json
 
 # 3. Use the demo tenant's sandbox-only HMAC key (published in STELLAR_EVIDENCE.md §4)
-export SLY_WITNESS_HMAC_KEY=***REMOVED-witness-hmac***
+export SLY_WITNESS_HMAC_KEY=<same value as SLY_WITNESS_HMAC_KEY on the API server>
 
 # 4. Verify the signature offline (no Sly infra, no network access required)
 node verify-offline.mjs headline-receipt.json
