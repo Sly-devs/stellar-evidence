@@ -113,9 +113,9 @@ The grant applies in the sandbox to an eligible operator-initiated bind. A compa
 
 ## §6 Honest disclosures
 
-- Sandbox operator agents are provisioned at T1. The fixtures script resets the designated agents to T0 before recording to make the tier change observable. Existing completed fixtures keep their recorded outcome. [Provisioning rule](../../../apps/api/src/services/onboarding/provision-agent.ts#L213)
+- Sandbox operator agents are provisioned at T1. The fixtures script resets the designated agents to T0 before recording to make the tier change observable. Existing completed fixtures keep their recorded outcome. Provisioning rule: `apps/api/src/services/onboarding/provision-agent.ts` line 213 in Sly's monorepo (private).
 - LOBSTR has no documented testnet mode. Albedo is a web signer. Varial and xBull use unpacked browser extensions.
-- All funding, signatures and payments in this walkthrough use Stellar testnet. Receipts retain their existing format. [Stellar witness receipt assembly](../../../apps/api/src/routes/x402-stellar.ts#L237)
+- All funding, signatures and payments in this walkthrough use Stellar testnet. Receipts retain their existing format. Receipt assembly: `apps/api/src/routes/x402-stellar.ts` line 237 in Sly's monorepo (private).
 - The walkthrough was recorded on a local dashboard (localhost:3000) against a local API (localhost:4000) on the shared sandbox database, because the 112.7 and 112.8 code was not yet deployed. The accounts and payments are real Stellar testnet.
 - As of 9 December 2026 the Stellar networks page states that no further testnet resets are scheduled for 2026 and that 2027 dates have not been announced ([Stellar networks](https://developers.stellar.org/docs/networks#testnet-and-futurenet-data-reset), read 2026-12-09). Testnet resets clear all accounts and transactions, so this pack stores a screenshot of every account page and the Horizon record of every payment.
 
