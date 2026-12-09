@@ -6,7 +6,7 @@
 
 | SOW evidence | What to check | Run result |
 |---|---|---|
-| D1 · Video and screenshots | Watch the operator connect, sign and see the binding for each wallet. Compare the wrong-network screen in §5. | Recorded 2026-12-09 on a local rehearsal stack: 117 s, no voice track yet ([video](../../demos/stellar-wallet-onboarding/stellar-wallet-onboarding-narrated.mp4), [screenshots](instaward-1/screenshots/)). Voice and time codes pending (TODO-RUN). |
+| D1 · Video and screenshots | Watch the operator connect, sign and see the binding for each wallet. Compare the wrong-network screen in §5. | Recorded 2026-12-09 on a local rehearsal stack: 117 s, no voice track yet ([video](./demo/stellar-wallet-onboarding.mp4), [screenshots](instaward-1/screenshots/)). Voice and time codes pending (TODO-RUN). |
 | D2 · Explorer links and binding records | Follow one resolving account link per agent. Match its address to its active SEP-10 row, then inspect the three separate wallet payments. | 10 agents bound (4 Varial, 3 xBull, 3 Albedo). 10 of 10 stellar.expert account pages returned HTTP 200 on 2026-12-09 and `--check-links` exited 0. |
 | D3 · Public manifest | Open the machine-readable and human-readable manifest in Sly’s public MIT evidence repository. | Generated manifest: [JSON](instaward-1/bindings/manifest.json) · [Markdown](instaward-1/bindings/manifest.md). Not yet published to the MIT evidence repository (TODO-RUN: immutable revision). Its agent-card links point at `localhost:4000` and must be regenerated against the public sandbox once the merged server code is deployed there. |
 
