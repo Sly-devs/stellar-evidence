@@ -1,12 +1,12 @@
 # Instaward 1 of 3 — Wallet-native agent onboarding on Stellar
 
-**Status — awaiting the sandbox recording run.** The target is ten distinct agents across three signers on Stellar testnet. A funded account, a signed challenge and a payment answer three different questions. The evidence below connects them by G-address.
+**Status — recorded and verified 2026-12-09; awaiting publication.** The target was ten distinct agents across three signers on Stellar testnet; the run bound ten. A funded account, a signed challenge and a payment answer three different questions. The evidence below connects them by G-address.
 
 ## TL;DR
 
 | SOW evidence | What to check | Run result |
 |---|---|---|
-| D1 · Video and screenshots | Watch the operator connect, sign and see the binding for each wallet. Compare the wrong-network screen in §5. | Recorded 2026-12-09 on a local rehearsal stack: 102 s, voiced ([video](./demo/stellar-wallet-onboarding.mp4), [screenshots](instaward-1/screenshots/)). Time codes: Varial connect 00:33, sign 00:35, bound with tier change 00:37; xBull connect 00:48, sign 00:50, bound 00:52; Albedo connect 01:03, sign 01:05, bound 01:07; wrong-network refusal 01:18. |
+| D1 · Video and screenshots | Watch the operator connect, sign and see the binding for each wallet. Compare the wrong-network screen in §5. | Recorded 2026-12-09 on a local dashboard and API against the sandbox database (§6): 102 s, voiced ([video](./demo/stellar-wallet-onboarding.mp4), [screenshots](instaward-1/screenshots/)). Time codes: Varial connect 00:33, sign 00:35, bound with tier change 00:37; xBull connect 00:48, sign 00:50, bound 00:52; Albedo connect 01:03, sign 01:05, bound 01:07; wrong-network refusal 01:18. |
 | D2 · Explorer links and binding records | Follow one resolving account link per agent. Match its address to its active SEP-10 row, then inspect the three separate wallet payments. | 10 agents bound (4 Varial, 3 xBull, 3 Albedo). 10 of 10 stellar.expert account pages returned HTTP 200 on 2026-12-09 and `--check-links` exited 0. |
 | D3 · Public manifest | Open the machine-readable and human-readable manifest in Sly’s public MIT evidence repository. | Generated manifest: [JSON](instaward-1/bindings/manifest.json) · [Markdown](instaward-1/bindings/manifest.md). Not yet published to the MIT evidence repository (TODO-RUN: immutable revision). Agent-card links point at the public sandbox host (`sandbox.getsly.ai`), and the manifest was regenerated against it on 2026-12-09 at 11:46Z after the server code was confirmed live there. |
 
