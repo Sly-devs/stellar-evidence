@@ -130,6 +130,37 @@ The grant applies in the sandbox to an eligible operator-initiated bind. A compa
 | Browser and run window | Playwright 1.65.2 · Chromium 159.0.8154.6 · 2026-12-09 04:20:43Z to 04:30:32Z (UTC); local API on localhost:4000, local dashboard on localhost:3000, Stellar testnet. |
 | Run log and publication | [Run JSON](instaward-1/run-2026-12-09T04-20-43.213Z.json) · published MIT evidence revision: [`1378eaf`](https://github.com/Sly-devs/stellar-evidence/tree/1378eafcc6c77b46e687570756221eb1f0601b1f) (2026-12-09). |
 
+### How the work unfolded (SOW sprint start 1 September 2026)
+
+Dated records only: merged pull-request dates in Sly's monorepo (private, so numbers are stated, not linked), commits in this repository, ledger-stamped testnet activity, and SEP-10 binding rows in Sly's database.
+
+| When | What | Line |
+|---|---|---|
+| 22 Aug | SOW submitted; suggested sprint start 1 Sep. | context |
+| 14 Sep to 25 Oct | 23 SEP-10 binds on testnet driven by script and by Para custody: 23 agents across 2 tenants. This is the "scripting against the API" path the SOW's problem statement describes, live before any browser surface. The account pages carry their September and October funding dates on stellar.expert. | direct |
+| 29 Sep | This repository hardened: a committed secret removed, gitleaks on every commit (`f6e34da` here, #267 in the monorepo). | direct |
+| 1 Oct | Reusable script bind path with friendbot funding added, later driven by the recording harness. | direct |
+| 2 Oct | Instaward 2 scope live on testnet: KYA attestation contract on Soroban, first attestations written, ledger-stamped 2 Oct (#274 merged 10 Oct). | supporting |
+| 10 to 12 Oct | Para as Stellar managed custody (#265); Phase A demo of a Para-custodied Stellar wallet, Soroban attestation and governed x402 payment (#290); per-agent network and live-agent gate on the Stellar bind (#293); x402-Stellar hardening (#301, #302); Para Stellar wallets first-class in the dashboard (#303 to #306). | supporting |
+| 24 to 28 Oct | Epic 109 agent discovery and onboarding with the WisdomTree governed venue (#313); governed-order settlement made resilient and proven (#316, #317, #336). | adjacent |
+| 4 Nov | Para Stellar onboarding and kill-switch MCP tools (#311). | supporting |
+| 6 to 8 Nov | Bring-your-own Solana wallet with ed25519 proof of possession (#464), person-signed wallet moves (#504), external-wallet proof hardening (#538): the sibling flows that forced the one-picker decision. | adjacent |
+| 7 Nov | PR #507 opened: first browser SEP-10 bind through the Stellar Wallets Kit, 22 files, 45 tests. Parked because it shipped a Stellar-only button. | direct |
+| 12 Nov | Epic 112 investigation merged (#509): nine wallet flows inventoried, one universal "Link wallet" picker chosen. | direct |
+| 29 Nov | x402-Stellar signs only a plain USDC transfer to the named payee (#865); an active conduct mark blocks tier increases (#856), the gate the tier-at-bind grant now runs behind. | supporting |
+| 7 Dec | Auto-sponsoring venues grant the tier once the principal is verified (#953); agents request test USDC top-ups (#962). | adjacent |
+| 8 Dec | Epic 112 decision record adopted; 112.7 server parity and 112.8 picker built (#972, #973); recording harness built; first three browser binds in Varial, xBull and Albedo. | direct |
+| 9 Dec | Ten browser binds across three wallets, 04:20 to 04:30 UTC; #972, #973 and #974 merged; this evidence published at `1378eaf`. | direct |
+
+| Measure | Sep | Oct | Nov | Dec (to the 9th) |
+|---|---|---|---|---|
+| Commits on Stellar code paths in the monorepo | 1 | 9 | 15 | 16 |
+| SEP-10 binds on testnet (Sly database) | 17 | 6 | 0 | 13 |
+
+WisdomTree, the governed venue this onboarding feeds, took 127 merged pull requests in the same window (11 in October, 105 in November, 11 in December); it is the platform around the tranche, not the tranche.
+
+November shows no new testnet binds because the browser work was redesigned around the universal picker after #507 and #509. The September and October binds were script-driven, which is exactly the gap this tranche closes.
+
 ## §8 Verification log
 
 | Check | Result |
