@@ -1,0 +1,140 @@
+# Instaward 1 of 3 — Wallet-native agent onboarding on Stellar
+
+**Status — awaiting the sandbox recording run.** The target is ten distinct agents across three signers on Stellar testnet. A funded account, a signed challenge and a payment answer three different questions. The evidence below connects them by G-address.
+
+## TL;DR
+
+| SOW evidence | What to check | Run result |
+|---|---|---|
+| D1 · Video and screenshots | Watch the operator connect, sign and see the binding for each wallet. Compare the wrong-network screen in §5. | Recorded 2026-12-09 on a local rehearsal stack: 117 s, no voice track yet ([video](../../demos/stellar-wallet-onboarding/stellar-wallet-onboarding-narrated.mp4), [screenshots](instaward-1/screenshots/)). Voice and time codes pending (TODO-RUN). |
+| D2 · Explorer links and binding records | Follow one resolving account link per agent. Match its address to its active SEP-10 row, then inspect the three separate wallet payments. | 10 agents bound (4 Varial, 3 xBull, 3 Albedo). 10 of 10 stellar.expert account pages returned HTTP 200 on 2026-12-09 and `--check-links` exited 0. |
+| D3 · Public manifest | Open the machine-readable and human-readable manifest in Sly’s public MIT evidence repository. | Generated manifest: [JSON](instaward-1/bindings/manifest.json) · [Markdown](instaward-1/bindings/manifest.md). Not yet published to the MIT evidence repository (TODO-RUN: immutable revision). Its agent-card links point at `localhost:4000` and must be regenerated against the public sandbox once the merged server code is deployed there. |
+
+## §1 Reproduce one bind yourself
+
+Use a spare T0 agent in an eligible sandbox operator tenant. Run the following three shell commands from a directory where Node can import `@stellar/stellar-sdk`. Set `API_URL`, `AGENT_ID`, `DEMO_API_KEY` (sandbox), `G_ADDRESS` and the corresponding disposable `TESTNET_SECRET` in your environment. Set `WEB_AUTH_DOMAIN` to the sandbox’s configured SEP-10 web auth domain. This SDK reproduction omits the browser wallet label.
+
+```sh
+CHALLENGE=$(curl --fail-with-body -sS -H "Authorization: Bearer $DEMO_API_KEY" \
+  -H 'Content-Type: application/json' \
+  --data "$(jq -nc --arg g "$G_ADDRESS" '{stellar_address:$g,network:"stellar:testnet"}')" \
+  "$API_URL/v1/agents/$AGENT_ID/stellar/challenge")
+
+SIGNED=$(CHALLENGE="$CHALLENGE" node --input-type=module -e '
+  import { Keypair, Networks, WebAuth } from "@stellar/stellar-sdk";
+  const response = JSON.parse(process.env.CHALLENGE);
+  const c = response.data ?? response;
+  const key = Keypair.fromSecret(process.env.TESTNET_SECRET);
+  if (c.network_passphrase !== Networks.TESTNET || !c.home_domain.endsWith(":agent:" + process.env.AGENT_ID))
+    throw Error("Unexpected network or agent");
+  const { tx, clientAccountID } = WebAuth.readChallengeTx(c.challenge_xdr, c.server_account,
+    Networks.TESTNET, c.home_domain, process.env.WEB_AUTH_DOMAIN);
+  if (clientAccountID !== key.publicKey() || clientAccountID !== process.env.G_ADDRESS)
+    throw Error("Unexpected signing account");
+  tx.sign(key);
+  process.stdout.write(tx.toXDR());')
+
+curl --fail-with-body -sS -H "Authorization: Bearer $DEMO_API_KEY" \
+  -H 'Content-Type: application/json' \
+  --data "$(jq -nc --arg g "$G_ADDRESS" --arg x "$SIGNED" \
+    '{stellar_address:$g,signed_xdr:$x,network:"stellar:testnet"}')" \
+  "$API_URL/v1/agents/$AGENT_ID/stellar/bind"
+```
+
+A successful response carries the binding ID, address, proof method and tier outcome. Sign-in challenges expire and stay off chain.
+
+| Refusal code | Meaning |
+|---|---|
+| `challenge_expired` | The signature arrived after the challenge’s time bound. Request a fresh challenge. |
+| `wrong_network` | The selected wallet network or signature passphrase differs from the challenge network. |
+| `bad_signature` | The expected account did not provide a valid signature. |
+| `address_mismatch` | The submitted address differs from the account named in the challenge. |
+| `address_already_bound` | Another agent already has an active binding for this address. |
+
+## §2 D1 — Connect, sign and bind in each wallet
+
+The first column identifies the signer. Each capture is taken from the dashboard or signer during the bind. Albedo’s credential fields are masked during import and approval.
+
+| Wallet | Connection | Signature | Bound agent | Video time |
+|---|---|---|---|---|
+| Varial (formerly Freighter) | [Connect](instaward-1/screenshots/varial-connect.png) | [Sign](instaward-1/screenshots/varial-sign.png) | [Bound](instaward-1/screenshots/varial-bound.png) | TODO-RUN: time code (video has no voice yet; beat order 3, 4, 5). |
+| xBull | [Connect](instaward-1/screenshots/xbull-connect.png) | [Sign](instaward-1/screenshots/xbull-sign.png) | [Bound](instaward-1/screenshots/xbull-bound.png) | TODO-RUN: time code (video has no voice yet; beat order 3, 4, 5). |
+| Albedo | [Connect](instaward-1/screenshots/albedo-connect.png) | [Sign](instaward-1/screenshots/albedo-sign.png) | [Bound](instaward-1/screenshots/albedo-bound.png) | TODO-RUN: time code (video has no voice yet; beat order 3, 4, 5). |
+
+**LOBSTR.** Kit 2.8.0’s LOBSTR module warns that when a caller supplies a network, “we skip the value.” LOBSTR’s help centre documents the public Stellar network. This pack treats LOBSTR as a mainnet-only signer. [Kit 2.8.0 module](https://unpkg.com/@creit.tech/stellar-wallets-kit@2.8.0/modules/lobstr) · [LOBSTR Help Center](https://lobstr.zendesk.com/hc/en-us)
+
+LOBSTR was not exercised in this run: no manual attempt, no refusal capture, and the specific help article is not yet cited (TODO-RUN). The automated recording covers Varial’s wrong-network refusal.
+
+## §3 D2 — Account, binding and payment proof
+
+Copy the generated rows from the [Markdown manifest](instaward-1/bindings/manifest.md). Reviewers can also inspect the [JSON manifest](instaward-1/bindings/manifest.json). Follow each account link on stellar.expert and compare it to its binding record. The explorer shows account and transaction history. Sly verifies and stores the signed SEP-10 proof off chain.
+
+| Agent | Wallet | Testnet G-address and explorer link | Binding ID | Proof verified (UTC) | Tier before → after | Wallet payment | Account page (screenshot) |
+|---|---|---|---|---|---|---|---|
+| s1-varial-01 `f87ce905-e5c8-4b26-8f22-eb6886cbfa75` | Varial (formerly Freighter) | [GDYWMX…QZDC](https://stellar.expert/explorer/testnet/account/GDYWMX3CAEMQZL7PYA2SF7SFBLG3LVRZML475FTILZ4EVHJIWXHTQZDC) | `25809023-c612-4965-a8cf-b529b226a54f` | 2026-12-09 04:21:40 | T0 → T1 | [a84af9dae9…](https://stellar.expert/explorer/testnet/tx/a84af9dae98b1bc33d9e8746f3484e70357a2e9967e99f14c7859888b75d73bd) | [Account page](instaward-1/screenshots/varial-s1-varial-01-account.png) |
+| s1-varial-02 `7bfe0014-250d-4ae0-ac88-13708cd0bc95` | Varial (formerly Freighter) | [GAMCTO…ZLJ7](https://stellar.expert/explorer/testnet/account/GAMCTOIDFKYGY7JB7MSJ4DSJC5FJQBZHDRQGNGEIHD34XL2MXIRWZLJ7) | `60416823-771f-491a-b876-ff6e2c654314` | 2026-12-09 04:22:23 | T0 → T1 | — | [Account page](instaward-1/screenshots/varial-s1-varial-02-account.png) |
+| s1-varial-03 `b55eb213-c365-48d1-85f2-7ec4a91945e7` | Varial (formerly Freighter) | [GB532C…AVOT](https://stellar.expert/explorer/testnet/account/GB532C7TOEKHUNIYKNKSAIMWQDSTVFX5FT6C2553OBRIILBB65HXAVOT) | `39484be8-ede6-4b5c-a288-7253daee04c9` | 2026-12-09 04:22:45 | T0 → T1 | — | [Account page](instaward-1/screenshots/varial-s1-varial-03-account.png) |
+| s1-varial-04 `788a7d26-e84f-40f2-96e0-c95157b866dd` | Varial (formerly Freighter) | [GBU3FE…IUNH](https://stellar.expert/explorer/testnet/account/GBU3FENQ7SJ36QLQHEUVBCH5ZM3EECWFB6PWB6QFV22L3QFQR7VPIUNH) | `2622910f-dd33-4b4b-86f0-7a3b305449a6` | 2026-12-09 04:23:10 | T0 → T1 | — | [Account page](instaward-1/screenshots/varial-s1-varial-04-account.png) |
+| s1-xbull-01 `c8a48f03-837c-4ae1-b41b-e6db1e6e6c1d` | xBull | [GAXUVZ…VNTJ](https://stellar.expert/explorer/testnet/account/GAXUVZWLKYU2LDM6AOKXXX6VWTP3YHJWERDSHTRYNAQ3TKWZLMH4VNTJ) | `a98af2f5-353c-4a06-8086-5f93ffba10eb` | 2026-12-09 04:24:08 | T0 → T1 | [63b4d85359…](https://stellar.expert/explorer/testnet/tx/63b4d8535942ec98ca7a50e9a44636f7e705b3b19fd3a37ca7778735a90d68e8) | [Account page](instaward-1/screenshots/xbull-s1-xbull-01-account.png) |
+| s1-xbull-02 `f871619e-93e4-477c-ad11-9689397f727f` | xBull | [GCTZKW…L2GI](https://stellar.expert/explorer/testnet/account/GCTZKWYUM5HOGOJFDBYFMM2JSDKACMVKMO2GHGATA2BBF3RLO4HVL2GI) | `b59581d3-c296-4133-8e2b-a7939a0b3c09` | 2026-12-09 04:24:52 | T0 → T1 | — | [Account page](instaward-1/screenshots/xbull-s1-xbull-02-account.png) |
+| s1-xbull-03 `8a13da4c-9fa2-4a3e-b993-606dd8fb1ef1` | xBull | [GC5243…O5ZJ](https://stellar.expert/explorer/testnet/account/GC5243HGQ2TCUHLFNKSPHNM4J5Y5H4FUGC2CB4ILS44GDWY2SNOCO5ZJ) | `a6af1802-07c0-4769-ae07-89c6e3ba534f` | 2026-12-09 04:25:12 | T0 → T1 | — | [Account page](instaward-1/screenshots/xbull-s1-xbull-03-account.png) |
+| s1-albedo-01 `0b7fa793-b284-4f49-bb2f-8fd3efc02e8b` | Albedo | [GARNNF…WBZU](https://stellar.expert/explorer/testnet/account/GARNNF35EN44FLRASDR2J22ANJ2R76RSM7AZFIAL4CLKLEE55CVMWBZU) | `3a1ab9ca-036c-4a2b-a83a-a2751617fbb3` | 2026-12-09 04:25:58 | T0 → T1 | [fa19345281…](https://stellar.expert/explorer/testnet/tx/fa1934528182e88fcd546a5c5dabc7d215e49613238ba8ba14b97ebd7802c56a) | [Account page](instaward-1/screenshots/albedo-s1-albedo-01-account.png) |
+| s1-albedo-02 `b7567b11-bc10-4cd2-be5e-891103da5136` | Albedo | [GAWHFS…KMMB](https://stellar.expert/explorer/testnet/account/GAWHFSZWXLSQDVMG2CNP4JGETATGHHX2OKD3TVFWQ3MYZGKTCIXTKMMB) | `0e13b71c-0188-43ee-bd51-d6a1997f455f` | 2026-12-09 04:26:35 | T0 → T1 | — | [Account page](instaward-1/screenshots/albedo-s1-albedo-02-account.png) |
+| s1-albedo-03 `a6bb6ba0-0eb5-459b-8f93-91fb81fed30e` | Albedo | [GC6YTA…EDNA](https://stellar.expert/explorer/testnet/account/GC6YTAG7SNN6MGAMUI6C7BO43HEJ7E6ANB4IJL7AYNLL36LT2CWVEDNA) | `1e18238d-66a7-4e64-924f-47ca209a6bf3` | 2026-12-09 04:26:50 | T0 → T1 | — | [Account page](instaward-1/screenshots/albedo-s1-albedo-03-account.png) |
+
+Two records expose proof at different points. The active agent binding has `proof_method: "sep10"`, the signing `wallet_id` and the G-address. A governed Stellar witness receipt carries `agent_chain_proof: "sep10"`. The existing receipt illustrates that field independently of this recording. [Witness receipt, line 41](receipts/rcpt_95ca309c-b7be-43c4-9c33-169e18dca382.json#L41)
+
+| Wallet | Paying agent and source | Testnet XLM transaction |
+|---|---|---|
+| Varial | s1-varial-01, `GDYWMX3CAEMQZL7PYA2SF7SFBLG3LVRZML475FTILZ4EVHJIWXHTQZDC` | [`a84af9dae98b1bc33d9e8746f3484e70357a2e9967e99f14c7859888b75d73bd`](https://stellar.expert/explorer/testnet/tx/a84af9dae98b1bc33d9e8746f3484e70357a2e9967e99f14c7859888b75d73bd) · 0.01 XLM to the treasury, text memo `s1-varial-015d64ca017e` (Horizon: successful, one native payment operation) |
+| xBull | s1-xbull-01, `GAXUVZWLKYU2LDM6AOKXXX6VWTP3YHJWERDSHTRYNAQ3TKWZLMH4VNTJ` | [`63b4d8535942ec98ca7a50e9a44636f7e705b3b19fd3a37ca7778735a90d68e8`](https://stellar.expert/explorer/testnet/tx/63b4d8535942ec98ca7a50e9a44636f7e705b3b19fd3a37ca7778735a90d68e8) · 0.01 XLM to the treasury, text memo `s1-xbull-015d64ca017e` (Horizon: successful, one native payment operation) |
+| Albedo | s1-albedo-01, `GARNNF35EN44FLRASDR2J22ANJ2R76RSM7AZFIAL4CLKLEE55CVMWBZU` | [`fa1934528182e88fcd546a5c5dabc7d215e49613238ba8ba14b97ebd7802c56a`](https://stellar.expert/explorer/testnet/tx/fa1934528182e88fcd546a5c5dabc7d215e49613238ba8ba14b97ebd7802c56a) · 0.01 XLM to the treasury, text memo `s1-albedo-015d64ca017e` (Horizon: successful, one native payment operation) |
+
+Compare the sender, treasury destination, native XLM amount and memo on each transaction. The run log associates a payment with its sending agent. Other agents of the same wallet type have their own account links.
+
+## §4 D3 — Tier at bind
+
+The grant applies in the sandbox to an eligible operator-initiated bind. A compare-and-set update grants T1 only while the agent is at T0. The evidence pairs two authenticated reads of `GET /v1/agents/:id` with the verified binding row.
+
+| Observation | Evidence |
+|---|---|
+| Before the wallet signs | Each agent was read at T0 (`kya_tier_before` 0 in the run log, “Tier 0 — Unverified” in the per-wallet before frames: [Varial](instaward-1/screenshots/varial-before.png) · [xBull](instaward-1/screenshots/xbull-before.png) · [Albedo](instaward-1/screenshots/albedo-before.png)). |
+| After the signature verifies | The same agents read T1 after the bind (`kya_tier_after` 1), with the binding IDs in §3 and the per-wallet bound frames in §2. Tier-flip captures for one agent per wallet: [Varial](instaward-1/screenshots/varial-s1-varial-01-tier.png) · [xBull](instaward-1/screenshots/xbull-s1-xbull-01-tier.png) · [Albedo](instaward-1/screenshots/albedo-s1-albedo-01-tier.png). |
+| All participating agents | 10 of 10 agents T1. Read-only query, tenant-filtered: 10 `audit_log` rows with `action = 'kya_tier_granted_on_sep10_bind'` since 2026-12-09T04:20:35Z, one per agent. |
+
+## §5 Refusal paths exercised
+
+| Exercise | Evidence |
+|---|---|
+| Varial switched to Mainnet | “Wrong network — Varial (formerly Freighter) is on Mainnet (Public network). This bind runs on Stellar Testnet only. Switch Varial (formerly Freighter) to Testnet, then try again.” [Screenshot](instaward-1/screenshots/varial-wrong-network.png) · [Mainnet switch](instaward-1/screenshots/varial-mainnet.png). The harness read the chain bindings before and after and found them unchanged. Video time: TODO-RUN. |
+| User rejects the wallet prompt | Not exercised in this run. |
+| Wallet prompt times out | Not exercised in this run. |
+| Other server refusal codes in §1 | Only the wrong-network path was observed in a browser. Other server refusal codes are covered by unit tests, not by this recording (TODO-RUN: list the codes). |
+
+## §6 Honest disclosures
+
+- Sandbox operator agents are provisioned at T1. The fixtures script resets the designated agents to T0 before recording to make the tier change observable. Existing completed fixtures keep their recorded outcome. [Provisioning rule](../../../apps/api/src/services/onboarding/provision-agent.ts#L213)
+- LOBSTR has no documented testnet mode. Albedo is a web signer. Varial and xBull use unpacked browser extensions.
+- All funding, signatures and payments in this walkthrough use Stellar testnet. Receipts retain their existing format. [Stellar witness receipt assembly](../../../apps/api/src/routes/x402-stellar.ts#L237)
+- The walkthrough was recorded on a local dashboard (localhost:3000) against a local API (localhost:4000) on the shared sandbox database, because the 112.7 and 112.8 code was not yet deployed. The accounts and payments are real Stellar testnet.
+- As of 9 December 2026 the Stellar networks page states that no further testnet resets are scheduled for 2026 and that 2027 dates have not been announced ([Stellar networks](https://developers.stellar.org/docs/networks#testnet-and-futurenet-data-reset), read 2026-12-09). Testnet resets clear all accounts and transactions, so this pack stores a screenshot of every account page and the Horizon record of every payment.
+
+## §7 Provenance
+
+| Item | Version or reference |
+|---|---|
+| API, dashboard and harness revisions | Server `a99022f40` (feat/112.7-sep10-server-parity), dashboard `d7b4e7dcd` (feat/112.8-wallet-picker), harness `0a89614c6` plus later fixes on feat/instaward-1-integration (local, unpushed). |
+| Stellar Wallets Kit | 2.8.0 |
+| Varial extension | 5.53.1 · [Release archive](https://github.com/stellar/freighter/releases/download/5.53.1/build-5.53.1.zip) |
+| xBull extension | 1.40.0 · manifest.json sha256 `6b47c8c7ee62b800d2cd1ab1089bff79afdedc29cfd2130e72d7bfae9a27d8f0` (CRX from the Chrome Web Store, unpacked) |
+| Browser and run window | Playwright 1.65.2 · Chromium 159.0.8154.6 · 2026-12-09 04:20:43Z to 04:30:32Z (UTC); local API on localhost:4000, local dashboard on localhost:3000, Stellar testnet. |
+| Run log and publication | [Run JSON](instaward-1/run-2026-12-09T04-20-43.213Z.json) · published MIT evidence revision: TODO-RUN. |
+
+## §8 Verification log
+
+| Check | Result |
+|---|---|
+| Manifest generation and link resolution | `instaward-s1-manifest.ts --tenant <tenant> --since 2026-12-09T04:20:35Z --agents <10 ids> --payments <run json> --check-links`, 2026-12-09 04:29Z: 10 binding rows, 10 agents, 3 wallet types, exit 0. (The script needed a one-line fix to unwrap the API’s `{ success, data }` body.) |
+| Agent and transaction evidence | 10 active `sep10` `stellar:testnet` bindings, 10 agents at T1, 3 distinct wallet ids; 10 of 10 stellar.expert account links resolve; Horizon confirms three successful outgoing native payments of 0.01 XLM from the paying agent to the treasury with the run memos. |
+| Walkthrough review | Measured duration 117.3 s, silent. Time codes and a human review of the approval, tier and refusal frames are pending (TODO-RUN). The Albedo secret-key field is masked in captures (checked on `albedo-sign.png`). |
+| Publication | Nothing is published yet (TODO-RUN). |
